@@ -64,6 +64,62 @@ print(f"QUBO Energy: {bqm_qubo.energy(sample)}")
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph Loaders["Problem Loaders (src/pqblocks_qubo/model/problems/)"]
+        P1["maxcut.py (load_maxcut)"]
+        P2["tsp.py (load_tsp)"]
+        P3["coloring.py (load_coloring)"]
+        P4["knapsack.py (load_knapsack)"]
+        P5["portfolio.py (load_portfolio)"]
+    end
+
+    subgraph Constraints["Constraint Compilers (constraints.py)"]
+        C1["compile_equality"]
+        C2["compile_inequality (logarithmic slack ancillas)"]
+        C3["compile_onehot"]
+    end
+
+    subgraph Core["BQM Core & Transforms (model/)"]
+        BQM["BinaryQuadraticModel (bqm.py, vartype.py: BINARY / SPIN)"]
+        Conv["converters.py (to_qubo, to_ising, from_qubo, from_ising)"]
+        Tuner["auto_tuner.py (PenaltyAutoTuner, SplitMix64, _combine_bqms)"]
+    end
+
+    Eval["bqm.energy(sample) Deterministic Evaluation"]
+
+    P1 & P2 & P3 & P4 & P5 --> BQM
+    C1 & C2 & C3 --> BQM
+    BQM <--> Conv
+    BQM <--> Tuner
+    BQM --> Eval
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Caller as "Caller"
+    participant Loader as "Problem Loader (problems/)"
+    participant Const as "constraints.py"
+    participant BQM as "BinaryQuadraticModel (bqm.py)"
+    participant Conv as "converters.py"
+
+    Caller->>Loader: "load_maxcut(G) / load_tsp(dist) / load_knapsack(...)"
+    Loader->>Const: "Compile equality / inequality / one-hot penalties"
+    Const->>BQM: "Construct BinaryQuadraticModel (linear, quadratic, offset, vartype)"
+    BQM->>BQM: "Validate NaN/Inf, matrix symmetry, and 1e12 magnitude bound"
+    BQM-->>Caller: "bqm (SPIN or BINARY)"
+    Caller->>Conv: "to_qubo(bqm) or to_ising(bqm)"
+    Conv->>BQM: "Transform Q/h/J/offset and return converted BinaryQuadraticModel"
+    Conv-->>Caller: "bqm_converted"
+    Caller->>BQM: "bqm_converted.energy(sample)"
+    BQM-->>Caller: "Scalar energy float"
+```
+
+---
+
 ## Combinatorial Problem Modeling
 
 ### Traveling Salesperson Problem (TSP)
