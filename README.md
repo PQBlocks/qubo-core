@@ -5,6 +5,8 @@
 [![CI](https://github.com/PQBlocks/qubo-core/actions/workflows/ci.yml/badge.svg)](https://github.com/PQBlocks/qubo-core/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![PyPI version](https://img.shields.io/pypi/v/pqblocks-qubo.svg)](https://pypi.org/project/pqblocks-qubo/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/qubo/)
 
 ---
 
@@ -33,6 +35,8 @@ It provides a unified `BinaryQuadraticModel` (BQM) abstraction supporting both b
 ```bash
 pip install pqblocks-qubo
 ```
+
+Package & documentation: [PyPI (`pqblocks-qubo`)](https://pypi.org/project/pqblocks-qubo/) · [PQBlocks Docs](https://pqblocks.github.io/packages/qubo/)
 
 ### Dependencies
 
